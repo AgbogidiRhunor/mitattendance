@@ -1,9 +1,9 @@
-
 import sys
 from pathlib import Path
 
 import dj_database_url
 from decouple import config, Csv
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -22,13 +22,13 @@ DEBUG = config(
 
 ALLOWED_HOSTS = config(
     "DJANGO_ALLOWED_HOSTS",
-    default="localhost,127.0.0.1,mitattendance.onrender.com",
+    default="localhost,127.0.0.1,.vercel.app",
     cast=Csv(),
 )
 
 CSRF_TRUSTED_ORIGINS = config(
     "CSRF_TRUSTED_ORIGINS",
-    default="https://mitattendance.onrender.com",
+    default="https://*.vercel.app",
     cast=Csv(),
 )
 
@@ -59,6 +59,7 @@ MIDDLEWARE = [
 ]
 
 
+# URL configuration
 ROOT_URLCONF = "config.urls"
 
 WSGI_APPLICATION = "config.wsgi.application"
@@ -81,8 +82,9 @@ TEMPLATES = [
 ]
 
 
-# Database: Render PostgreSQL in production, SQLite locally if
-# no PostgreSQL configuration has been supplied.
+# Database configuration
+# PostgreSQL in production, SQLite locally.
+
 DATABASE_URL = config(
     "DATABASE_URL",
     default="",
@@ -189,7 +191,7 @@ USE_TZ = True
 
 
 # Static files and WhiteNoise
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
@@ -203,12 +205,13 @@ STORAGES = {
     },
     "staticfiles": {
         "BACKEND": (
-            "whitenoise.storage.CompressedStaticFilesStorage"
+            "whitenoise.storage.CompressedManifestStaticFilesStorage"
         ),
     },
 }
 
 
+# Default primary key
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
