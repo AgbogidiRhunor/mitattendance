@@ -1,8 +1,10 @@
+
 import sys
 from pathlib import Path
 
 import dj_database_url
 from decouple import config, Csv
+from django.core.exceptions import ImproperlyConfigured
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -82,51 +84,31 @@ TEMPLATES = [
 ]
 
 
-# Database configuration
-# PostgreSQL in production, SQLite locally.
+# Database configuration - PostgreSQL ONLY
+DATABASE_URL = config("DATABASE_URL", default="").strip()
 
-DATABASE_URL = config(
-    "DATABASE_URL",
-    default="",
-)
+if not DATABASE_URL:
+    raise ImproperlyConfigured(
+        "DATABASE_URL is missing. "
+        "MIT Attendance requires a PostgreSQL database."
+    )
 
-if DATABASE_URL:
-    DATABASES = {
-        "default": dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=60,
-            ssl_require=config(
-                "DB_SSL_REQUIRE",
-                default=not DEBUG,
-                cast=bool,
-            ),
-        )
-    }
-else:
-    local_db_name = config("DB_NAME", default="")
+if not DATABASE_URL.startswith(("postgres://", "postgresql://")):
+    raise ImproperlyConfigured(
+        "Invalid DATABASE_URL. Only PostgreSQL is supported."
+    )
 
-    if local_db_name:
-        DATABASES = {
-            "default": {
-                "ENGINE": "django.db.backends.postgresql",
-                "NAME": local_db_name,
-                "USER": config("DB_USER", default="postgres"),
-                "PASSWORD": config("DB_PASSWORD", default=""),
-                "HOST": config("DB_HOST", default="localhost"),
-                "PORT": config("DB_PORT", default="5432"),
-                "CONN_MAX_AGE": 60,
-                "OPTIONS": {
-                    "connect_timeout": 10,
-                },
-            }
-        }
-    else:
-        DATABASES = {
-            "default": {
-                "ENGINE": "django.db.backends.sqlite3",
-                "NAME": BASE_DIR / "db.sqlite3",
-            }
-        }
+DATABASES = {
+    "default": dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=0,
+        ssl_require=config(
+            "DB_SSL_REQUIRE",
+            default=not DEBUG,
+            cast=bool,
+        ),
+    )
+}
 
 
 # Custom user model
